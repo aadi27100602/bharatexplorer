@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Bharat Explorer - Ultimate Cultural & Offbeat Guide</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans p-6">
+ <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center bg-amber-50 p-4 rounded-2xl border border-amber-200 mb-6 gap-4">
+ <div class="flex items-center space-x-2">
+ <span class="text-xl"> </span>
+ <span class="text-sm font-bold text-amber-900">Global Traveler Language (A-Z):</span>
+ </div>
+ <select id="globalLangSelect" onchange="translateAppContent(this.value)" class="bg-white border border-amber-300 text-slate-800 text-sm rounded-xl px-4 py-2 focus:outline-none shadow-sm">
+ <option value="en">English (EN)</option>
+ <option value="hi">ɟहन्दी - Hindi (HI)</option>
+ <option value="ar">برعلاಯౌ౩ಇಚةيبرعلا - Arabic (AR)</option>
+ <option value="zh">中文 - Mandarin Chinese (ZH)</option>
+ <option value="fr">Français - French (FR)</option>
+ <option value="de">Deutsch - German (DE)</option>
+ <option value="ja">日本語 - Japanese (JA)</option>
+ <option value="ru">Русский - Russian (RU)</option>
+ <option value="es">Español - Spanish (ES)</option>
+ </select>
+ </div>
+ <header class="max-w-4xl mx-auto text-center mb-10">
+ <h1 class="text-4xl font-extrabold text-amber-900 mb-4">Bharat Explorer</h1>
+ <p class="text-slate-600 mb-6">Discover India's heritage, hidden gems, transport fares, and cultures instantly with AI.</p>
+ <div class="flex bg-white rounded-full shadow-lg overflow-hidden p-2 border border-slate-200">
+ <input type="text" id="searchInput" placeholder="Search any place, temple, or hidden waterfall..." class="w-full px-4 text-slate-700 focus:outline-none">
+ <button onclick="searchWithAI()" class="bg-amber-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-amber-700 transition">Explore AI</button>
+ </div>
+ </header>
+ <div class="max-w-4xl mx-auto bg-red-50 border border-red-200 rounded-2xl p-6 mb-8 shadow-sm">
+ <h2 class="text-lg font-bold text-red-900 mb-3"> Emergency SOS & Tourist Helplines</h2>
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+ <a href="tel:112" class="bg-white p-3 rounded-xl border border-red-100 flex justify-between items-center shadow-sm"><span>ERSS Emergency</span><strong class="text-red-700 text-base">112</strong></a>
+ <a href="tel:1363" class="bg-white p-3 rounded-xl border border-red-100 flex justify-between items-center shadow-sm"><span>Incredible India</span><strong class="text-red-700 text-base">1363</strong></a>
+ <a href="tel:102" class="bg-white p-3 rounded-xl border border-red-100 flex justify-between items-center shadow-sm"><span>Medical Ambulance</span><strong class="text-red-700 text-base">102</strong></a>
+ </div>
+ </div>
+ <main class="max-w-4xl mx-auto">
+ <div id="destinationsGrid" class="grid grid-cols-1 gap-6">
+   <p class="text-center text-slate-500 py-10">Type any destination above to extract live AI guides and transport fares.</p>
+ </div>
+ </main>
+ <script>
+ let lastFetchedData = null;
+ async function searchWithAI() {
+ const query = document.getElementById('searchInput').value;
+ if (!query) return;
+ document.getElementById('destinationsGrid').innerHTML = '<p class="text-center text-amber-700 font-semibold py-10">AI is exploring and extracting details for "' + query + '"...</p>';
+ try {
+ const response = await fetch('http://localhost:5000/api/ai-search-destination', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ userQuery: query })
+ });
+ const result = await response.json();
+ if(result.success) {
+ lastFetchedData = result.data;
+ renderResult(lastFetchedData);
+ }
+ } catch (err) {
+ console.error("Search error:", err);
+ }
+ }
+ function renderResult(item) {
+ let container = document.getElementById('destinationsGrid');
+ container.innerHTML = `
+ <div class="bg-white rounded-2xl shadow-lg p-6 border border-amber-200">
+ <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full uppercase">${item.category}</span>
+ <h2 class="text-2xl font-bold mt-2 text-slate-900">${item.name}</h2>
+ <p class="text-sm text-slate-500 mb-4">${item.cityOrRegion}, ${item.state}</p>
+ <p class="text-slate-700 mb-4">${item.description}</p>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl mb-6">
+ <div>
+ <h4 class="font-bold text-amber-800 mb-1"> Transport & Fares</h4>
+ <p class="text-xs text-slate-700"><strong>Auto:</strong> ${item.transportDetails.autoFareEstimate}</p>
+ <p class="text-xs text-slate-700"><strong>Bus:</strong> ${item.transportDetails.busFareEstimate}</p>
+ </div>
+ <div>
+ <h4 class="font-bold text-amber-800 mb-1"> Famous Food</h4>
+ <p class="text-xs text-slate-700">${item.famousFood.join(', ')}</p>
+ </div>
+ </div>
+ <h3 class="font-bold text-slate-900 mb-2"> AI Smart Suggestions:</h3>
+ <div class="flex flex-wrap gap-2">
+ ${item.relatedSuggestions.map(sug => `<span class="bg-amber-50 text-amber-900 px-3 py-
+ </div>
+ </div>
+ `;
+ }
+ async function translateAppContent(targetLang) {
+ if (targetLang === 'en' || !lastFetchedData) return;
+ try {
+ const response = await fetch('http://localhost:5000/api/translate-content', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ contentObject: lastFetchedData, targetLanguage: targetLang })
+ });
+ const result = await response.json();
+ if(result.success) {
+ renderResult(result.translatedData);
+ }
+ } catch (err) {
+ console.error("Translation error:", err);
+ }
+ }
+ </script>
+</body>
+</html>
+   
