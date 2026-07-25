@@ -52,7 +52,7 @@
  if (!query) return;
  document.getElementById('destinationsGrid').innerHTML = '<p class="text-center text-amber-700 font-semibold py-10">AI is exploring and extracting details for "' + query + '"...</p>';
  try {
- const response = await fetch('http://localhost:5000/api/ai-search-destination', {
+ const response = await fetch('https://bharat-backend-api.onrender.com/api/ai-search-destination', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  body: JSON.stringify({ userQuery: query })
